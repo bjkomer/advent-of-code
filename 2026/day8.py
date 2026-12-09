@@ -1,3 +1,4 @@
+import math
 
 def solution(part1=True):
     with open("day8_input.txt", "r") as f:
@@ -21,26 +22,26 @@ def solution(part1=True):
         pw_len = len(seed)
         req_len = p_start + p_end
         step = 0
-        lens = [0, pw_len]
-        while pw_len < req_len:
-            step += 1
-            pw_len += step
-            lens.append(pw_len)
+
+        def lens(step):
+            if step == 0:
+                return 0
+            else:
+                return int(len(seed) + (step-1)*step/2)
+
+        def closest_step(ind):
+            return int(math.floor((-1 + math.sqrt(1 + (ind - len(seed))*8))/2))
 
         def rev_step(step, ind):
-            while step > 0:
-                while ind <= lens[step] - 1:
-                    step -= 1
-                    if step == 0:
-                        return ind
-                offset = ind - lens[step]
+            while ind >= len(seed):
+                step = closest_step(ind) + 1
+                offset = ind - lens(step)
                 ind = (step-1)*2 - offset
-                ind = flip_offset
             return ind
 
         real_pw = ''
         for ind in range(p_start, p_start+p_end):
-            real_pw += seed[rev_step(step, ind-1)]
+            real_pw += seed[rev_step(closest_step(ind-1), ind-1)]
 
         return real_pw
 
